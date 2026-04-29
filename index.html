@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Допродажи-тренажер | Мастерская запчастей</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1a2e 0%, #07121f 100%);
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+        }
+
+        .game-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(15, 25, 40, 0.75);
+            backdrop-filter: blur(4px);
+            border-radius: 48px;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+
+        .sim-header {
+            padding: 20px 28px;
+            background: rgba(0, 0, 0, 0.5);
+            border-bottom: 2px solid #ffc10730;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .level-badge {
+            background: #1e2a3a;
+            padding: 8px 18px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: #ffd966;
+            border-left: 3px solid #ffb347;
+        }
+
+        .xp-bar-container {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .xp-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #b9c7d9;
+            margin-bottom: 6px;
+        }
+
+        .xp-track {
+            background: #2c3e44;
+            border-radius: 20px;
+            height: 12px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px #00000055;
+        }
+
+        .xp-fill {
+            background: linear-gradient(90deg, #f0b27a, #ffc857);
+            width: 0%;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.4s ease-out;
+        }
+
+        .score-stats {
+            background: #0f1722;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 1.2rem;
+            color: #fee3b8;
+        }
+
+        .dialogue-zone {
+            padding: 24px 28px 16px;
+        }
+
+        .dialogue-history {
+            background: #07131f80;
+            border-radius: 28px;
+            padding: 16px;
+            margin-bottom: 24px;
+            max-height: 360px;
+            overflow-y: auto;
+            border: 1px solid #2a3f54;
+        }
+
+        .history-item {
+            margin-bottom: 16px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .history-client {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .history-client .role {
+            font-weight: 800;
+            color: #ffbc6e;
+            min-width: 70px;
+            font-size: 0.8rem;
+        }
+
+        .history-client .message {
+            background: #0a1824;
+            padding: 8px 14px;
+            border-radius: 20px;
+            color: #eef2ff;
+            font-size: 0.9rem;
+            flex: 1;
+            border-left: 2px solid #ffa559;
+        }
+
+        .history-manager {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 8px;
+            margin-left: 20px;
+        }
+
+        .history-manager .role {
+            font-weight: 800;
+            color: #7bc5ae;
+            min-width: 70px;
+            font-size: 0.8rem;
+        }
+
+        .history-manager .message {
+            background: #1a2c3c;
+            padding: 8px 14px;
+            border-radius: 20px;
+            color: #d4f1f9;
+            font-size: 0.9rem;
+            flex: 1;
+            border-left: 2px solid #7bc5ae;
+        }
+
+        .feedback-inline {
+            font-size: 0.75rem;
+            color: #ffd966;
+            margin-top: 4px;
+            margin-left: 80px;
+            padding-left: 10px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .product-info {
+            background: #1f2e3f;
+            border-radius: 28px;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        .main-part {
+            font-weight: 700;
+            color: #ffda99;
+        }
+
+        .main-part span {
+            color: #f5f9ff;
+            background: #314b5e;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin: 16px 0 20px;
+        }
+
+        .answer-btn {
+            background: #1e2a36;
+            border: 1px solid #3e5568;
+            border-radius: 44px;
+            padding: 14px 18px;
+            font-family: 'Montserrat', monospace;
+            font-weight: 600;
+            font-size: 0.82rem;
+            text-align: left;
+            color: #eef2fc;
+            cursor: pointer;
+            transition: all 0.15s;
+            line-height: 1.35;
+        }
+
+        .answer-btn:hover:not(:disabled) {
+            background: #2c4052;
+            transform: scale(0.98);
+            border-color: #ffb347;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        .answer-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .next-btn {
+            background: #ffa847;
+            border: none;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            padding: 14px 22px;
+            border-radius: 60px;
+            color: #0b1a2a;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s;
+            letter-spacing: 1px;
+            margin-top: 6px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 0 #7a3e0c;
+        }
+
+        .next-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #7a3e0c;
+        }
+
+        .next-btn:disabled {
+            background: #5a5f66;
+            box-shadow: none;
+            transform: none;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .footer-stats {
+            background: #030c14;
+            padding: 12px 28px;
+            font-size: 0.7rem;
+            display: flex;
+            gap: 24px;
+            color: #7f8c9a;
+            font-weight: 500;
+            flex-wrap: wrap;
+        }
+
+        @media (max-width: 700px) {
+            .game-container { border-radius: 32px; }
+            .answers-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="app">
+    <div class="sim-header">
+        <div class="level-badge" id="levelLabel">⚙️ СТАЖЕР · УРОВЕНЬ 1</div>
+        <div class="xp-bar-container">
+            <div class="xp-label"><span>🛞 ОПЫТ ДОПРОДАЖ</span><span id="xpFraction">0 / 100</span></div>
+            <div class="xp-track"><div class="xp-fill" id="xpFillBar" style="width:0%"></div></div>
+        </div>
+        <div class="score-stats" id="scoreDisplay">🏆 ДОПРОДАЖ: 0</div>
+    </div>
+
+    <div class="dialogue-zone">
+        <div class="product-info">
+            <div class="main-part">📦 <strong>Основной товар:</strong> <span id="mainProductName">Рессора</span></div>
+            <div class="upsell-hint">🎯 Задача: предложить сопутствующие товары и отработать возражение</div>
+        </div>
+
+        <div class="dialogue-history" id="dialogueHistory">
+            <div class="history-item">
+                <div class="history-client">
+                    <div class="role">КЛИЕНТ</div>
+                    <div class="message" id="initialClientMsg">— Мне нужна рессора. Только рессору, остальное не надо.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="answersContainer" class="answers-grid"></div>
+
+        <button class="next-btn" id="nextScenarioBtn" disabled>▶ СЛЕДУЮЩИЙ КЛИЕНТ</button>
+    </div>
+    <div class="footer-stats">
+        <span>🎮 ЗАДАНИЕ: ДОПРОДАЖИ ПО МАТРИЦЕ ТОВАРОВ</span>
+        <span>🛡️ Отрабатывай: "не надо / зачем / в следующий раз"</span>
+        <span>🏅 За успешные допродажи растет уровень</span>
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // БАЗА СЦЕНАРИЕВ
+    // --------------------------------------------------------------
+    const SCENARIOS = [
+        {
+            mainProduct: "Рессора",
+            clientBaseMsg: "Мне нужна рессора. Только рессору, остальное не интересует. Давайте быстрее.",
+            options: [
+                { text: "К рессоре рекомендую сразу взять втулки и сайлентблоки, а также перчатки с WD-40 для удобства монтажа. Это продлит срок службы.", isCorrect: true, feedback: "✓ ВЕРНО! Ты предложил именно то, что нужно: втулки, сайлентблоки, перчатки и WD-40. Это правильная допродажа по матрице.", points: 15 },
+                { text: "Может, добавите масло и фильтр? Сейчас хорошая цена на комплект. Пригодятся при следующем ТО.", isCorrect: false, feedback: "✗ НЕВЕРНО. Масло и фильтр не относятся к сопутствующим для рессоры. По матрице нужны втулки, сайлентблоки, WD-40, перчатки.", points: 0 },
+                { text: "Возьмите WD-40 и перчатки, они всегда в хозяйстве пригодятся. Остальное позже докупите.", isCorrect: false, feedback: "✗ НЕВЕРНО. Ты упустил главное: втулки и сайлентблоки. Без них допродажа неполная. Надо предлагать полный комплект по матрице.", points: 5 }
+            ],
+            resistanceBranches: [
+                { trigger: "Мне это не надо, только рессору. Лишние траты ни к чему.", correctAnswer: "Понимаю, но втулки и сайлентблоки при установке новой рессоры изнашиваются вместе с ней. Если не поменять сейчас, через месяц будет люфт и скрип. Экономия выйдет боком.", points: 10 },
+                { trigger: "Зачем мне это всё? Рессора и так нормально встанет.", correctAnswer: "Без новых втулок рессора будет болтаться, а сайлентблоки разобьются быстро. Это как поменять колесо без гаек — нелогично. Добавим комплект за небольшую сумму?", points: 10 },
+                { trigger: "Давайте в следующий раз возьму, сейчас только рессору.", correctAnswer: "Понимаю, но потом придется снова снимать рессору и платить за работу дважды. Давайте я сейчас добавлю со скидкой 5%, чтобы не возвращаться.", points: 10 }
+            ]
+        },
+        {
+            mainProduct: "Фильтр масляный",
+            clientBaseMsg: "Мне фильтр масляный. Больше ничего не нужно, только фильтр.",
+            options: [
+                { text: "К фильтру обязательно понадобится свежее масло и съемник для удобной замены. Перчатки тоже рекомендую, чтобы не пачкать руки.", isCorrect: true, feedback: "✓ ВЕРНО! Ты предложил масло, съемник и перчатки — идеальная связка по матрице сопутствующих.", points: 15 },
+                { text: "Могу добавить антифриз или хомуты в подарок. Часто берут вместе с фильтром для профилактики.", isCorrect: false, feedback: "✗ НЕВЕРНО. Антифриз и хомуты не относятся к замене масляного фильтра. По матрице нужны масло, съемник, перчатки.", points: 0 },
+                { text: "Возьмите перчатки, чтобы руки не пачкать. Масло у вас своё, наверное, есть? Съемник не обязателен.", isCorrect: false, feedback: "✗ НЕВЕРНО. Ты не предложил масло (ключевая позиция) и съемник. Потерял возможность полноценной допродажи.", points: 5 }
+            ],
+            resistanceBranches: [
+                { trigger: "Мне это не надо, масло недавно менял. Только фильтр.", correctAnswer: "Понял. Но если фильтр новый, а масло уже отработало, то новое масло быстро загрязнится. Хотя бы съемник и перчатки возьмите — это копейки, а удобство гарантировано.", points: 10 },
+                { trigger: "Зачем мне съемник? Руками сниму, не в первый раз.", correctAnswer: "Съемник не повредит посадочное место и сэкономит время. Дешевле, чем потом менять крышку фильтра. А перчатки защитят от ожогов, если двигатель горячий.", points: 10 },
+                { trigger: "В следующий раз добавлю масло. Сейчас только фильтр.", correctAnswer: "Если сейчас не возьмете масло, фильтр без него не поменять полноценно. Давайте я добавлю канистру — сделаю скидку как постоянному клиенту.", points: 10 }
+            ]
+        },
+        {
+            mainProduct: "Лампочка ближнего света",
+            clientBaseMsg: "Лампочку мне. Одну лампочку, и всё. Без лишнего.",
+            options: [
+                { text: "К лампочке рекомендую добавить предохранители и хомуты для фиксации проводки. Перчатки тоже пригодятся, чтобы не пачкать руки.", isCorrect: true, feedback: "✓ ВЕРНО! Ты предложил предохранители, хомуты и перчатки — точно по матрице сопутствующих.", points: 15 },
+                { text: "Возьмите заодно ремень генератора и тормозную жидкость. У нас акция на эти позиции.", isCorrect: false, feedback: "✗ НЕВЕРНО. Ремень и тормозуха не связаны с заменой лампочки. Матрица: предохранители, хомуты, перчатки.", points: 0 },
+                { text: "Могу предложить перчатки, чтобы не испачкаться. Хомуты и предохранители редко меняют вместе с лампой.", isCorrect: false, feedback: "✗ НЕВЕРНО. Ты не предложил ключевые позиции — предохранители и хомуты. Это слабая допродажа.", points: 5 }
+            ],
+            resistanceBranches: [
+                { trigger: "Зачем мне предохранители? Лампочка и так будет работать.", correctAnswer: "Если перегорит предохранитель, новая лампочка может выйти из строя от скачка. Хомуты помогут аккуратно уложить проводку — это дешево, но надежно.", points: 10 },
+                { trigger: "Мне это не надо, просто лампочку.", correctAnswer: "Понимаю, но многие клиенты возвращаются через неделю с перегоревшей проводкой. Добавим комплект за 200 рублей — это страховка от лишних проблем.", points: 10 },
+                { trigger: "В следующий раз возьму, сейчас только лампу.", correctAnswer: "Я запишу в чеке напоминание, но советую взять сейчас: предохранитель копейки стоит, а без него риск сжечь новый элемент выше.", points: 10 }
+            ]
+        },
+        {
+            mainProduct: "Сальник коленвала",
+            clientBaseMsg: "Сальник нужен. Только сальник, остальное лишнее. Давайте без лишних разговоров.",
+            options: [
+                { text: "К сальнику рекомендую обезжирку и WD-40 для чистой установки, а также перчатки для безопасности. Это профессиональный набор.", isCorrect: true, feedback: "✓ ВЕРНО! Обезжирка, WD-40 и перчатки — те самые сопутствующие товары по матрице.", points: 15 },
+                { text: "Может, добавите антифриз или хомуты? Часто вместе с сальником берут систему охлаждения.", isCorrect: false, feedback: "✗ НЕВЕРНО. Антифриз и хомуты не относятся к замене сальника. Матрица: обезжирка, перчатки, WD-40.", points: 0 },
+                { text: "Перчатки возьмите, руки защитить. А обезжирка и WD-40 не критичны, можно без них.", isCorrect: false, feedback: "✗ НЕВЕРНО. Без обезжирки и WD-40 высок риск подтекания масла. Это важные позиции, ты их упустил.", points: 5 }
+            ],
+            resistanceBranches: [
+                { trigger: "Обезжирка зачем? И так сойдет, не в космосе живем.", correctAnswer: "Без обезжирки масло не приклеится как надо, и через месяц будет подтекать. WD-40 облегчит демонтаж. Это копейки, а спокойствие на год вперед.", points: 10 },
+                { trigger: "Мне это не надо, я и так поставлю.", correctAnswer: "80% гарантийных случаев по сальникам — из-за грязного посадочного места. Добавим малый комплект за 150 рублей, и установка будет профессиональной.", points: 10 },
+                { trigger: "В следующий раз куплю обезжирку.", correctAnswer: "Сейчас она нужна сразу при монтаже. Если поставите сальник без нее — придется переделывать. Давайте добавим, это недорого.", points: 10 }
+            ]
+        },
+        {
+            mainProduct: "Тормозные колодки",
+            clientBaseMsg: "Нужны колодки тормозные. Срочно. Больше ничего не надо, я тороплюсь.",
+            options: [
+                { text: "К колодкам рекомендую взять тормозную жидкость и WD-40 для откручивания направляющих. Перчатки тоже добавлю — грязь и пыль вредны для здоровья.", isCorrect: true, feedback: "✓ ВЕРНО! Тормозная жидкость, WD-40 и перчатки — правильные сопутствующие по матрице.", points: 15 },
+                { text: "Добавим к колодкам рессору или втулки? Цена хорошая, и работа будет комплексная.", isCorrect: false, feedback: "✗ НЕВЕРНО. Рессора и втулки не относятся к тормозной системе. По матрице: накладки, тормозная жидкость, перчатки, WD-40.", points: 0 },
+                { text: "Возьмите перчатки и WD-40, а жидкость у вас наверняка есть. Не будем навязывать лишнего.", isCorrect: false, feedback: "✗ НЕВЕРНО. Ты упустил тормозную жидкость — это ключевой сопутствующий товар. Без нее допродажа неполная.", points: 5 }
+            ],
+            resistanceBranches: [
+                { trigger: "Жидкость у меня есть, не надо. Только колодки.", correctAnswer: "Учту, но WD-40 точно пригодится для направляющих болтов, чтобы не закисли. И перчатки — защита от токсичной пыли. Добавим хотя бы это?", points: 10 },
+                { trigger: "Зачем мне жидкость? Колодки и так можно поменять.", correctAnswer: "При замене колодок система прокачивается, может не хватить жидкости. Долить сейчас дешевле, чем потом экстренно покупать. Это стандартная практика.", points: 10 },
+                { trigger: "Давайте в следующий раз, сейчас только колодки и всё.", correctAnswer: "Понял, но рекомендую хотя бы WD-40 взять, чтобы не мучиться с откручиванием. Это 100 рублей, а сэкономит час работы.", points: 10 }
+            ]
+        }
+    ];
+
+    // Функция перемешивания массива (Fisher-Yates)
+    function shuffleArray(arr) {
+        const array = [...arr];
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    let currentScenarioIdx = 0;
+    let currentScenarioData = null;
+    let currentStep = 'initial';        // initial, waitingResistance, completed
+    let currentResistance = null;
+    let totalScore = 0;
+    let xp = 0;
+    let level = 1;
+    let caseCompleted = false;
+
+    const XP_PER_LEVEL = 100;
+    const dialogueHistoryDiv = document.getElementById('dialogueHistory');
+    const mainProductSpan = document.getElementById('mainProductName');
+    const answersContainer = document.getElementById('answersContainer');
+    const nextBtn = document.getElementById('nextScenarioBtn');
+    const levelLabel = document.getElementById('levelLabel');
+    const xpFractionSpan = document.getElementById('xpFraction');
+    const xpFillBar = document.getElementById('xpFillBar');
+    const scoreDisplaySpan = document.getElementById('scoreDisplay');
+
+    function updateUIStats() {
+        let xpPercent = (xp / XP_PER_LEVEL) * 100;
+        xpFillBar.style.width = `${Math.min(100, xpPercent)}%`;
+        xpFractionSpan.innerText = `${xp} / ${XP_PER_LEVEL}`;
+        scoreDisplaySpan.innerText = `🏆 ДОПРОДАЖ: ${totalScore}`;
+        let levelName = level === 1 ? "СТАЖЕР" : (level === 2 ? "ПРОФИ" : "ЭКСПЕРТ");
+        levelLabel.innerText = `⚙️ ${levelName} · УРОВЕНЬ ${level}`;
+    }
+
+    function addXP(points) {
+        if (points === undefined) points = 0;
+        xp += points;
+        totalScore += points;
+        if (xp >= XP_PER_LEVEL) {
+            level++;
+            xp = xp % XP_PER_LEVEL;
+            addSystemMessage(`🎉✨ ПОВЫШЕНИЕ УРОВНЯ ДО ${level}! Твой навык допродаж растет! ✨🎉`);
+        }
+        updateUIStats();
+    }
+
+    function addSystemMessage(text) {
+        const historyDiv = dialogueHistoryDiv;
+        const sysDiv = document.createElement('div');
+        sysDiv.className = 'history-item';
+        sysDiv.style.marginTop = '8px';
+        sysDiv.style.marginBottom = '8px';
+        sysDiv.style.background = '#1e2a3a60';
+        sysDiv.style.borderRadius = '20px';
+        sysDiv.style.padding = '6px 12px';
+        sysDiv.style.color = '#ffd966';
+        sysDiv.style.fontSize = '0.8rem';
+        sysDiv.style.textAlign = 'center';
+        sysDiv.innerText = text;
+        historyDiv.appendChild(sysDiv);
+        historyDiv.scrollTop = historyDiv.scrollHeight;
+    }
+
+    function addClientMessage(text) {
+        const historyDiv = dialogueHistoryDiv;
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        item.innerHTML = `
+            <div class="history-client">
+                <div class="role">КЛИЕНТ</div>
+                <div class="message">— ${escapeHtml(text)}</div>
+            </div>
+        `;
+        historyDiv.appendChild(item);
+        historyDiv.scrollTop = historyDiv.scrollHeight;
+    }
+
+    function addManagerMessage(text, feedbackText = null, isError = false) {
+        const historyDiv = dialogueHistoryDiv;
+        const item = document.createElement('div');
+        item.className = 'history-item';
+        let feedbackHtml = '';
+        if (feedbackText) {
+            const color = isError ? '#ffaa88' : '#a5d6ff';
+            feedbackHtml = `<div class="feedback-inline" style="color: ${color};">📌 ${escapeHtml(feedbackText)}</div>`;
+        }
+        item.innerHTML = `
+            <div class="history-manager">
+                <div class="role">МЕНЕДЖЕР</div>
+                <div class="message">— ${escapeHtml(text)}</div>
+            </div>
+            ${feedbackHtml}
+        `;
+        historyDiv.appendChild(item);
+        historyDiv.scrollTop = historyDiv.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    function clearHistoryAndSetInitial() {
+        dialogueHistoryDiv.innerHTML = '';
+        const initialItem = document.createElement('div');
+        initialItem.className = 'history-item';
+        initialItem.innerHTML = `
+            <div class="history-client">
+                <div class="role">КЛИЕНТ</div>
+                <div class="message">— ${escapeHtml(currentScenarioData.clientBaseMsg)}</div>
+            </div>
+        `;
+        dialogueHistoryDiv.appendChild(initialItem);
+    }
+
+    function loadScenario(index) {
+        currentScenarioIdx = index % SCENARIOS.length;
+        currentScenarioData = SCENARIOS[currentScenarioIdx];
+        currentStep = 'initial';
+        caseCompleted = false;
+        currentResistance = null;
+
+        mainProductSpan.innerText = currentScenarioData.mainProduct;
+        clearHistoryAndSetInitial();
+        
+        // ПЕРЕМЕШИВАЕМ варианты ответов перед отображением
+        const shuffledOptions = shuffleArray(currentScenarioData.options);
+        renderOptions(shuffledOptions);
+        
+        nextBtn.disabled = true;
+    }
+
+    function renderOptions(options) {
+        answersContainer.innerHTML = '';
+        options.forEach((opt) => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.innerText = opt.text;
+            btn.addEventListener('click', () => handleManagerChoice(opt));
+            answersContainer.appendChild(btn);
+        });
+    }
+
+    function handleManagerChoice(option) {
+        if (caseCompleted || currentStep === 'completed') {
+            addSystemMessage("⚠️ Кейс уже завершен. Нажми 'Следующий клиент'.");
+            return;
+        }
+        if (currentStep !== 'initial') {
+            addSystemMessage("⚠️ Сначала заверши отработку возражения по текущему предложению.");
+            return;
+        }
+
+        addManagerMessage(option.text, option.feedback, !option.isCorrect);
+        addXP(option.points);
+
+        if (option.isCorrect) {
+            const branches = currentScenarioData.resistanceBranches;
+            const randomBranch = branches[Math.floor(Math.random() * branches.length)];
+            currentResistance = randomBranch;
+            currentStep = 'waitingResistance';
+            addClientMessage(randomBranch.trigger);
+            // ПЕРЕМЕШИВАЕМ варианты отработки возражения
+            renderResistanceOptions(randomBranch);
+        } else {
+            caseCompleted = true;
+            currentStep = 'completed';
+            disableAnswerButtons(true);
+            nextBtn.disabled = false;
+            addSystemMessage(`❌ Клиент отказался от допродажи из-за неверного предложения. В следующий раз предлагай по матрице сопутствующих товаров.`);
+            answersContainer.innerHTML = '<div style="color:#aaa; text-align:center; padding:20px;">Кейс завершен. Нажмите "Следующий клиент"</div>';
+        }
+    }
+
+    function renderResistanceOptions(resistance) {
+        answersContainer.innerHTML = '';
+        
+        const correctText = resistance.correctAnswer;
+        const wrongOptions = [
+            { text: "Ладно, как скажете. Берите только основное.", isCorrect: false, feedback: "✗ Ты сдался без аргументов. Клиент ушел без допродажи. Нужно было объяснить выгоду.", points: 0 },
+            { text: "Ну, если не хотите, то нет. В следующий раз предложу что-то другое.", isCorrect: false, feedback: "✗ Слишком пассивно. Ты потерял возможность убедить клиента. Нужно было показать ценность товаров.", points: 0 }
+        ];
+        
+        const correctBtn = { text: correctText, isCorrect: true, feedback: `✓ ОТЛИЧНО! Ты правильно отработал возражение. Клиент соглашается на допродажу! +${resistance.points} XP.`, points: resistance.points };
+        
+        // Собираем и ПЕРЕМЕШИВАЕМ варианты отработки возражения
+        let allResistanceOptions = [correctBtn, ...wrongOptions];
+        allResistanceOptions = shuffleArray(allResistanceOptions);
+        
+        allResistanceOptions.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'answer-btn';
+            btn.innerText = opt.text;
+            btn.addEventListener('click', () => {
+                if (caseCompleted) return;
+                addManagerMessage(opt.text, opt.feedback, !opt.isCorrect);
+                if (opt.isCorrect) {
+                    addXP(opt.points);
+                    addSystemMessage(`🏆 Допродажа успешно завершена! Чек увеличен, клиент доволен.`);
+                    caseCompleted = true;
+                    currentStep = 'completed';
+                    disableAnswerButtons(true);
+                    nextBtn.disabled = false;
+                    answersContainer.innerHTML = '<div style="color:#a5d6ff; text-align:center; padding:20px;">✅ Кейс пройден! Нажмите "Следующий клиент"</div>';
+                } else {
+                    addXP(0);
+                    addSystemMessage(`💔 ${opt.feedback} Клиент отказался. Правильная отработка: «${resistance.correctAnswer}».`);
+                    caseCompleted = true;
+                    currentStep = 'completed';
+                    disableAnswerButtons(true);
+                    nextBtn.disabled = false;
+                    answersContainer.innerHTML = '<div style="color:#ffaa88; text-align:center; padding:20px;">❌ Кейс завершен с ошибкой. Нажмите "Следующий клиент"</div>';
+                }
+            });
+            answersContainer.appendChild(btn);
+        });
+    }
+
+    function disableAnswerButtons(disabled) {
+        const btns = document.querySelectorAll('.answer-btn');
+        btns.forEach(btn => btn.disabled = disabled);
+    }
+
+    function nextScenario() {
+        let nextIdx = currentScenarioIdx + 1;
+        if (nextIdx >= SCENARIOS.length) nextIdx = 0;
+        loadScenario(nextIdx);
+    }
+
+    nextBtn.addEventListener('click', nextScenario);
+
+    loadScenario(0);
+</script>
+</body>
+</html>
